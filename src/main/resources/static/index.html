@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TalentHub | Enterprise Campus Placement & Job Management</title>
+    <meta name="description" content="State-of-the-art Job & Campus Placement Management System with real-time recruitment tracking, student talent management, and placement analytics.">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 6 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Admin Login Screen -->
+<div id="login-container" class="bg-login">
+    <div class="login-card">
+        <div class="login-logo">
+            <div class="login-logo-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div class="login-logo-text">TalentHub</div>
+        </div>
+        <h3 class="login-header-title">Admin Login</h3>
+        <p class="login-header-subtitle">Sign in to access the placement cell management dashboard</p>
+        
+        <form class="login-form" id="form-login" onsubmit="app.handleLogin(event)">
+            <div class="login-input-group">
+                <input type="text" class="login-input" id="login-username" placeholder="Username" required autocomplete="username">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <div class="login-input-group">
+                <input type="password" class="login-input" id="login-password" placeholder="Password" required autocomplete="current-password">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <button type="submit" class="btn-login" id="btn-login-submit">
+                <span>Sign In</span>
+                <i class="fa-solid fa-right-to-bracket"></i>
+            </button>
+        </form>
+
+        <!-- <div class="login-helper">
+            <div><i class="fa-solid fa-circle-info me-1"></i> Demo Credentials:</div>
+            <div>Username: <code>admin</code></div>
+            <div>Password: <code>admin123</code></div>
+        </div> -->
+    </div>
+</div>
+
+<div id="app-layout" class="d-none">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="main-sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+                <div class="sidebar-logo-title">TalentHub</div>
+                <div class="sidebar-logo-subtitle">Placement Portal</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-title">Core Management</div>
+            <a href="#" class="sidebar-link active" data-view="dashboard" id="nav-dashboard">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Overview & Analytics</span>
+            </a>
+            <a href="#" class="sidebar-link" data-view="jobs" id="nav-jobs">
+                <i class="fa-solid fa-briefcase"></i>
+                <span>Job Drives & Openings</span>
+                <span class="badge bg-primary sidebar-badge" id="badge-active-jobs">0</span>
+            </a>
+            <a href="#" class="sidebar-link" data-view="students" id="nav-students">
+                <i class="fa-solid fa-user-graduate"></i>
+                <span>Student Talent Pool</span>
+                <span class="badge bg-secondary sidebar-badge" id="badge-total-students">0</span>
+            </a>
+            <a href="#" class="sidebar-link" data-view="applications" id="nav-applications">
+                <i class="fa-solid fa-network-wired"></i>
+                <span>Recruitment Pipeline</span>
+                <span class="badge bg-info sidebar-badge" id="badge-total-apps">0</span>
+            </a>
+            <a href="#" class="sidebar-link" data-view="companies" id="nav-companies">
+                <i class="fa-solid fa-building"></i>
+                <span>Partner Companies</span>
+                <span class="badge bg-dark sidebar-badge" id="badge-total-companies">0</span>
+            </a>
+
+            <div class="nav-section-title mt-3">Insights & Reports</div>
+            <a href="#" class="sidebar-link" data-view="analytics" id="nav-analytics">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+                <span>Reports & Exports</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <div class="rounded-circle bg-success d-flex align-items-center justify-content-center text-white" style="width: 38px; height: 38px; font-weight: 700;">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="overflow-hidden" style="max-width: 130px;">
+                    <div class="text-white fw-bold small text-truncate" id="admin-display-name">Placement Cell Admin</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Academic Year 2025-26</div>
+                </div>
+            </div>
+            <button class="btn btn-sm btn-outline-danger border-0 rounded-circle" id="btn-logout" onclick="app.handleLogout()" title="Sign Out" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: #f43f5e; background: rgba(244, 63, 94, 0.08); border: none; cursor: pointer;">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+        <!-- Top Navbar -->
+        <header class="top-navbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-sm btn-light d-lg-none" id="btn-toggle-sidebar">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="top-navbar-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" class="form-control" id="global-search-input" placeholder="Search jobs, students, companies...">
+                </div>
+            </div>
+
+            <div class="top-navbar-actions">
+                <div class="d-none d-md-flex align-items-center gap-2 me-2">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fw-bold">
+                        <i class="fa-solid fa-circle-check me-1"></i> Spring Boot REST Connected
+                    </span>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" id="btn-reset-demo" title="Reset and reload default demo data">
+                    <i class="fa-solid fa-rotate me-1"></i> Reseed Demo
+                </button>
+                <div class="dropdown">
+                    <button class="btn btn-primary-custom btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa-solid fa-plus me-1"></i> Quick Action
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-3">
+                        <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modal-job"><i class="fa-solid fa-briefcase text-primary me-2"></i> Post New Job Drive</a></li>
+                        <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modal-student"><i class="fa-solid fa-user-plus text-success me-2"></i> Register Student</a></li>
+                        <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modal-company"><i class="fa-solid fa-building text-info me-2"></i> Add Company</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modal-new-application"><i class="fa-solid fa-paper-plane text-warning me-2"></i> Apply Candidate to Drive</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Body Views -->
+        <main class="content-body">
+
+            <!-- ================= VIEW 1: EXECUTIVE DASHBOARD ================= -->
+            <section class="view-section active-view" id="view-dashboard">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Executive Placement Dashboard</h1>
+                        <p class="page-subtitle">Real-time campus recruitment intelligence, drive tracking, and offer metrics.</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-secondary-custom btn-sm" onclick="app.loadDashboard()">
+                            <i class="fa-solid fa-arrows-rotate me-1"></i> Refresh Metrics
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 Top KPI Cards -->
+                <div class="row g-4 mb-4">
+                    <div class="col-xl-3 col-md-6">
+                        <div class="kpi-card kpi-primary">
+                            <div>
+                                <div class="kpi-label">Registered Students</div>
+                                <div class="kpi-value" id="kpi-total-students">0</div>
+                                <div class="kpi-subtext">
+                                    <span class="text-success fw-bold" id="kpi-placed-count">0 Placed</span>
+                                    <span>•</span>
+                                    <span class="text-muted" id="kpi-seeking-count">0 Seeking</span>
+                                </div>
+                            </div>
+                            <div class="kpi-icon primary">
+                                <i class="fa-solid fa-user-graduate"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6">
+                        <div class="kpi-card kpi-success">
+                            <div>
+                                <div class="kpi-label">Overall Placement Rate</div>
+                                <div class="kpi-value" id="kpi-placement-rate">0%</div>
+                                <div class="kpi-subtext text-success">
+                                    <i class="fa-solid fa-arrow-trend-up"></i>
+                                    <span>Target: 90% Cohort Success</span>
+                                </div>
+                            </div>
+                            <div class="kpi-icon success">
+                                <i class="fa-solid fa-bullseye"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6">
+                        <div class="kpi-card kpi-secondary">
+                            <div>
+                                <div class="kpi-label">Campus Job Drives</div>
+                                <div class="kpi-value" id="kpi-active-drives">0</div>
+                                <div class="kpi-subtext">
+                                    <span class="fw-bold" id="kpi-total-jobs">0 Total Postings</span>
+                                    <span>•</span>
+                                    <span id="kpi-total-companies">0 Partners</span>
+                                </div>
+                            </div>
+                            <div class="kpi-icon secondary">
+                                <i class="fa-solid fa-building-circle-check"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6">
+                        <div class="kpi-card kpi-warning">
+                            <div>
+                                <div class="kpi-label">Salary Package (CTC)</div>
+                                <div class="kpi-value" id="kpi-avg-package">₹0 LPA</div>
+                                <div class="kpi-subtext text-warning fw-bold">
+                                    <i class="fa-solid fa-trophy"></i>
+                                    <span id="kpi-max-package">Highest: ₹0 LPA</span>
+                                </div>
+                            </div>
+                            <div class="kpi-icon warning">
+                                <i class="fa-solid fa-sack-dollar"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-7">
+                        <div class="modern-card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h5 class="fw-bold mb-1">Placement Rate by Department</h5>
+                                    <div class="text-muted small">Total vs Placed students across engineering branches</div>
+                                </div>
+                                <span class="badge bg-primary-subtle text-primary fw-bold">Academic Year 2026</span>
+                            </div>
+                            <div style="height: 280px; position: relative;">
+                                <canvas id="chart-department-placements"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="modern-card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h5 class="fw-bold mb-1">Recruitment Funnel</h5>
+                                    <div class="text-muted small">Candidate stage distribution</div>
+                                </div>
+                                <i class="fa-solid fa-filter text-muted"></i>
+                            </div>
+                            <div style="height: 280px; position: relative;">
+                                <canvas id="chart-pipeline-funnel"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Feeds: Active Drives & Recent Placed Students -->
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="modern-card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold mb-0"><i class="fa-solid fa-calendar-days text-primary me-2"></i> Active & Upcoming Drives</h5>
+                                <a href="#" class="small text-decoration-none fw-bold" onclick="app.switchView('jobs')">View All</a>
+                            </div>
+                            <div class="list-group list-group-flush" id="dashboard-upcoming-drives">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="modern-card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold mb-0"><i class="fa-solid fa-trophy text-warning me-2"></i> Recent Placement Offers</h5>
+                                <a href="#" class="small text-decoration-none fw-bold" onclick="app.switchView('students')">Talent Directory</a>
+                            </div>
+                            <div class="list-group list-group-flush" id="dashboard-placed-wall">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VIEW 2: JOB DRIVES & OPENINGS ================= -->
+            <section class="view-section" id="view-jobs">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Campus Job Drives & Openings</h1>
+                        <p class="page-subtitle">Manage campus placement recruitment drives, eligibility rules, and candidate selection.</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#modal-job" onclick="app.resetJobForm()">
+                            <i class="fa-solid fa-plus"></i> Post New Job Drive
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Toolbar -->
+                <div class="filter-toolbar">
+                    <div class="filter-group">
+                        <input type="text" class="filter-input" id="jobs-filter-search" placeholder="Search by title, skills...">
+                        <select class="filter-input" id="jobs-filter-status">
+                            <option value="">All Statuses</option>
+                            <option value="OPEN">Open for Applications</option>
+                            <option value="UPCOMING">Upcoming</option>
+                            <option value="CLOSED">Drive Closed</option>
+                        </select>
+                        <select class="filter-input" id="jobs-filter-type">
+                            <option value="">All Job Types</option>
+                            <option value="Full-Time">Full-Time</option>
+                            <option value="Internship">Internship</option>
+                        </select>
+                        <select class="filter-input" id="jobs-filter-cgpa">
+                            <option value="">Min CGPA: Any</option>
+                            <option value="6.0">Max CGPA Required: 6.0</option>
+                            <option value="7.0">Max CGPA Required: 7.0</option>
+                            <option value="8.0">Max CGPA Required: 8.0</option>
+                        </select>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-secondary" id="btn-view-jobs-grid" title="Grid View"><i class="fa-solid fa-grip"></i></button>
+                        <button class="btn btn-sm btn-outline-secondary" id="btn-view-jobs-table" title="Table View"><i class="fa-solid fa-table-list"></i></button>
+                    </div>
+                </div>
+
+                <!-- Jobs Grid View Container -->
+                <div id="jobs-grid-container" class="job-grid mb-4">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Jobs Table View Container (Hidden by default) -->
+                <div id="jobs-table-container" class="modern-card d-none mb-4">
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Company & Role</th>
+                                    <th>Job Type</th>
+                                    <th>Package (CTC)</th>
+                                    <th>Eligibility</th>
+                                    <th>Drive Date</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jobs-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VIEW 3: STUDENT TALENT DIRECTORY ================= -->
+            <section class="view-section" id="view-students">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Student Talent Directory</h1>
+                        <p class="page-subtitle">Candidate profiles, academic credentials, skills database, and placement status.</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#modal-student" onclick="app.resetStudentForm()">
+                            <i class="fa-solid fa-user-plus"></i> Register Student
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Toolbar -->
+                <div class="filter-toolbar">
+                    <div class="filter-group">
+                        <input type="text" class="filter-input" id="students-filter-search" placeholder="Search name, roll no, skills...">
+                        <select class="filter-input" id="students-filter-dept">
+                            <option value="">All Departments</option>
+                            <option value="CSE">Computer Science (CSE)</option>
+                            <option value="IT">Information Tech (IT)</option>
+                            <option value="ECE">Electronics (ECE)</option>
+                            <option value="EEE">Electrical (EEE)</option>
+                            <option value="MECH">Mechanical (MECH)</option>
+                            <option value="CIVIL">Civil (CIVIL)</option>
+                        </select>
+                        <select class="filter-input" id="students-filter-status">
+                            <option value="">All Placement Statuses</option>
+                            <option value="PLACED">Placed (Offer Accepted)</option>
+                            <option value="IN_PROCESS">In Process (Interviewing)</option>
+                            <option value="UNPLACED">Seeking (Unplaced)</option>
+                        </select>
+                        <select class="filter-input" id="students-filter-cgpa">
+                            <option value="">CGPA Filter: All</option>
+                            <option value="8.5">CGPA &ge; 8.5 (High Achievers)</option>
+                            <option value="7.5">CGPA &ge; 7.5</option>
+                            <option value="6.5">CGPA &ge; 6.5</option>
+                        </select>
+                    </div>
+                    <div class="text-muted small fw-bold">
+                        <span id="students-filtered-count">0</span> Candidates Found
+                    </div>
+                </div>
+
+                <!-- Students Table Container -->
+                <div class="modern-card">
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Candidate</th>
+                                    <th>Roll Number</th>
+                                    <th>Department</th>
+                                    <th>CGPA</th>
+                                    <th>Key Skills</th>
+                                    <th>Placement Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="students-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VIEW 4: RECRUITMENT PIPELINE & APPLICATIONS ================= -->
+            <section class="view-section" id="view-applications">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Recruitment Pipeline & Applications</h1>
+                        <p class="page-subtitle">Track candidate progression from initial application to final offer rollout.</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#modal-new-application">
+                            <i class="fa-solid fa-paper-plane"></i> Submit Application
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Toolbar -->
+                <div class="filter-toolbar">
+                    <div class="filter-group">
+                        <select class="filter-input" id="apps-filter-job">
+                            <option value="">All Job Drives</option>
+                            <!-- Populated dynamically -->
+                        </select>
+                        <select class="filter-input" id="apps-filter-status">
+                            <option value="">All Stages / Statuses</option>
+                            <option value="APPLIED">Applied</option>
+                            <option value="SHORTLISTED">Shortlisted</option>
+                            <option value="ONLINE_ASSESSMENT">Online Assessment</option>
+                            <option value="TECHNICAL_INTERVIEW">Technical Interview</option>
+                            <option value="HR_INTERVIEW">HR Interview</option>
+                            <option value="SELECTED">Selected / Placed</option>
+                            <option value="REJECTED">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-primary active" id="btn-pipeline-board-view"><i class="fa-solid fa-table-columns me-1"></i> Stage Board</button>
+                        <button class="btn btn-sm btn-outline-secondary" id="btn-pipeline-table-view"><i class="fa-solid fa-list me-1"></i> Detailed Table</button>
+                    </div>
+                </div>
+
+                <!-- Kanban Pipeline Board -->
+                <div id="pipeline-board-container" class="pipeline-board mb-4">
+                    <!-- Column: Applied -->
+                    <div class="pipeline-column">
+                        <div class="pipeline-header">
+                            <span><i class="fa-solid fa-inbox text-secondary me-2"></i> Applied</span>
+                            <span class="badge bg-secondary rounded-pill" id="stage-count-APPLIED">0</span>
+                        </div>
+                        <div class="pipeline-cards-container" id="stage-cards-APPLIED"></div>
+                    </div>
+
+                    <!-- Column: Shortlisted -->
+                    <div class="pipeline-column">
+                        <div class="pipeline-header">
+                            <span><i class="fa-solid fa-filter text-info me-2"></i> Shortlisted</span>
+                            <span class="badge bg-info rounded-pill" id="stage-count-SHORTLISTED">0</span>
+                        </div>
+                        <div class="pipeline-cards-container" id="stage-cards-SHORTLISTED"></div>
+                    </div>
+
+                    <!-- Column: Online Assessment -->
+                    <div class="pipeline-column">
+                        <div class="pipeline-header">
+                            <span><i class="fa-solid fa-laptop-code text-primary me-2"></i> Assessment</span>
+                            <span class="badge bg-primary rounded-pill" id="stage-count-ONLINE_ASSESSMENT">0</span>
+                        </div>
+                        <div class="pipeline-cards-container" id="stage-cards-ONLINE_ASSESSMENT"></div>
+                    </div>
+
+                    <!-- Column: Technical Interview -->
+                    <div class="pipeline-column">
+                        <div class="pipeline-header">
+                            <span><i class="fa-solid fa-code text-warning me-2"></i> Tech Interview</span>
+                            <span class="badge bg-warning rounded-pill" id="stage-count-TECHNICAL_INTERVIEW">0</span>
+                        </div>
+                        <div class="pipeline-cards-container" id="stage-cards-TECHNICAL_INTERVIEW"></div>
+                    </div>
+
+                    <!-- Column: HR Interview -->
+                    <div class="pipeline-column">
+                        <div class="pipeline-header">
+                            <span><i class="fa-solid fa-comments text-purple me-2"></i> HR Round</span>
+                            <span class="badge bg-dark rounded-pill" id="stage-count-HR_INTERVIEW">0</span>
+                        </div>
+                        <div class="pipeline-cards-container" id="stage-cards-HR_INTERVIEW"></div>
+                    </div>
+
+                    <!-- Column: Selected (Placed) -->
+                    <div class="pipeline-column">
+                        <div class="pipeline-header" style="border-top: 3px solid var(--success);">
+                            <span><i class="fa-solid fa-circle-check text-success me-2"></i> Selected</span>
+                            <span class="badge bg-success rounded-pill" id="stage-count-SELECTED">0</span>
+                        </div>
+                        <div class="pipeline-cards-container" id="stage-cards-SELECTED"></div>
+                    </div>
+
+                    <!-- Column: Rejected -->
+                    <div class="pipeline-column">
+                        <div class="pipeline-header">
+                            <span><i class="fa-solid fa-circle-xmark text-danger me-2"></i> Rejected</span>
+                            <span class="badge bg-danger rounded-pill" id="stage-count-REJECTED">0</span>
+                        </div>
+                        <div class="pipeline-cards-container" id="stage-cards-REJECTED"></div>
+                    </div>
+                </div>
+
+                <!-- Applications Table Container (Hidden by default) -->
+                <div id="pipeline-table-container" class="modern-card d-none">
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Candidate</th>
+                                    <th>Target Role & Company</th>
+                                    <th>Applied Date</th>
+                                    <th>Current Round</th>
+                                    <th>Stage Status</th>
+                                    <th>Remarks</th>
+                                    <th class="text-end">Update Stage</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applications-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VIEW 5: PARTNER COMPANIES ================= -->
+            <section class="view-section" id="view-companies">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Partner Companies & Recruiters</h1>
+                        <p class="page-subtitle">Directory of corporate hiring partners and talent acquisition leads.</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#modal-company" onclick="app.resetCompanyForm()">
+                            <i class="fa-solid fa-plus"></i> Add Partner Company
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Companies Grid -->
+                <div class="row g-4" id="companies-grid-container">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+
+            <!-- ================= VIEW 6: REPORTS & EXPORTS ================= -->
+            <section class="view-section" id="view-analytics">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Placement Reports & Analytics</h1>
+                        <p class="page-subtitle">Export official campus placement statements, branch statistics, and salary breakdowns.</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary-custom" onclick="window.print()">
+                            <i class="fa-solid fa-print me-1"></i> Print Report
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="modern-card text-center p-4">
+                            <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex p-3 mb-3">
+                                <i class="fa-solid fa-file-csv fa-2x"></i>
+                            </div>
+                            <h5 class="fw-bold">Student Placement Data</h5>
+                            <p class="text-muted small">Export full roster with CGPA, skills, contact and placement details.</p>
+                            <button class="btn btn-outline-primary btn-sm w-100 rounded-pill" onclick="app.exportStudentsCsv()">
+                                <i class="fa-solid fa-download me-1"></i> Download Students CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="modern-card text-center p-4">
+                            <div class="rounded-circle bg-success-subtle text-success d-inline-flex p-3 mb-3">
+                                <i class="fa-solid fa-file-excel fa-2x"></i>
+                            </div>
+                            <h5 class="fw-bold">Placed Candidates & Offers</h5>
+                            <p class="text-muted small">Export all accepted job offers with company names and CTC packages.</p>
+                            <button class="btn btn-outline-success btn-sm w-100 rounded-pill" onclick="app.exportPlacedOffersCsv()">
+                                <i class="fa-solid fa-download me-1"></i> Download Offers CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="modern-card text-center p-4">
+                            <div class="rounded-circle bg-secondary-subtle text-secondary d-inline-flex p-3 mb-3">
+                                <i class="fa-solid fa-file-lines fa-2x"></i>
+                            </div>
+                            <h5 class="fw-bold">Campus Drives Report</h5>
+                            <p class="text-muted small">Export summary of all job drives, packages, vacancies, and criteria.</p>
+                            <button class="btn btn-outline-secondary btn-sm w-100 rounded-pill" onclick="app.exportDrivesCsv()">
+                                <i class="fa-solid fa-download me-1"></i> Download Drives CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Department Comparative Table -->
+                <div class="modern-card">
+                    <h5 class="fw-bold mb-3"><i class="fa-solid fa-table me-2 text-primary"></i> Branch-wise Placement Summary</h5>
+                    <div class="table-responsive">
+                        <table class="custom-table" id="analytics-department-table">
+                            <thead>
+                                <tr>
+                                    <th>Department / Branch</th>
+                                    <th>Total Students</th>
+                                    <th>Placed Students</th>
+                                    <th>Placement %</th>
+                                    <th>Performance Indicator</th>
+                                </tr>
+                            </thead>
+                            <tbody id="analytics-department-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- ================= MODALS ================= -->
+
+<!-- 1. Post / Edit Job Drive Modal -->
+<div class="modal fade" id="modal-job" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal-job-title"><i class="fa-solid fa-briefcase text-primary me-2"></i> Post Campus Job Drive</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="form-job" onsubmit="app.handleJobSubmit(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="job-form-id">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold small">Job Title / Role Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="job-title" placeholder="e.g. Software Development Engineer" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Partner Company <span class="text-danger">*</span></label>
+                            <select class="form-select" id="job-company-id" required>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Job Type</label>
+                            <select class="form-select" id="job-type">
+                                <option value="Full-Time">Full-Time</option>
+                                <option value="Internship">Internship</option>
+                                <option value="Contract">Contract</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Package CTC in LPA (₹) <span class="text-danger">*</span></label>
+                            <input type="number" step="0.1" class="form-control" id="job-ctc" placeholder="e.g. 14.5" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Minimum CGPA Required</label>
+                            <input type="number" step="0.1" min="0" max="10" class="form-control" id="job-min-cgpa" value="6.5">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Eligible Branches</label>
+                            <input type="text" class="form-control" id="job-branches" value="CSE, IT, ECE" placeholder="e.g. CSE, IT, ECE, EEE">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Job Location</label>
+                            <input type="text" class="form-control" id="job-location" placeholder="e.g. Bangalore / Remote" value="Bangalore">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Vacancies Count</label>
+                            <input type="number" class="form-control" id="job-vacancies" value="15">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Drive Date</label>
+                            <input type="date" class="form-control" id="job-drive-date">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Application Deadline</label>
+                            <input type="date" class="form-control" id="job-deadline">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Status</label>
+                            <select class="form-select" id="job-status">
+                                <option value="OPEN">OPEN (Accepting Applications)</option>
+                                <option value="UPCOMING">UPCOMING</option>
+                                <option value="CLOSED">CLOSED</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold small">Skills Required (Comma separated)</label>
+                            <input type="text" class="form-control" id="job-skills" placeholder="e.g. Java, Spring Boot, MySQL, REST APIs">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small">Role Description</label>
+                            <textarea class="form-control" id="job-description" rows="3" placeholder="Overview of the position, team, and projects..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary-custom" id="btn-save-job">Save Job Drive</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 2. Register / Edit Student Modal -->
+<div class="modal fade" id="modal-student" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal-student-title"><i class="fa-solid fa-user-graduate text-primary me-2"></i> Register Student Candidate</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="form-student" onsubmit="app.handleStudentSubmit(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="student-form-id">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Roll Number / Student ID <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="student-roll" placeholder="e.g. 2022CSE09" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold small">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="student-name" placeholder="e.g. Harshitha Ramesh" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="student-email" placeholder="e.g. harshitha@college.edu" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Phone Number</label>
+                            <input type="text" class="form-control" id="student-phone" placeholder="+91 9876543210">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Department <span class="text-danger">*</span></label>
+                            <select class="form-select" id="student-dept" required>
+                                <option value="CSE">Computer Science (CSE)</option>
+                                <option value="IT">Information Tech (IT)</option>
+                                <option value="ECE">Electronics (ECE)</option>
+                                <option value="EEE">Electrical (EEE)</option>
+                                <option value="MECH">Mechanical (MECH)</option>
+                                <option value="CIVIL">Civil (CIVIL)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Batch Graduation Year</label>
+                            <input type="number" class="form-control" id="student-batch" value="2026">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">CGPA (0 - 10) <span class="text-danger">*</span></label>
+                            <input type="number" step="0.01" min="0" max="10" class="form-control" id="student-cgpa" placeholder="e.g. 8.75" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small">Technical Skills (Comma separated)</label>
+                            <input type="text" class="form-control" id="student-skills" placeholder="e.g. Java, Python, Spring Boot, MySQL, Docker">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">LinkedIn Profile URL</label>
+                            <input type="url" class="form-control" id="student-linkedin" placeholder="https://linkedin.com/in/username">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">GitHub / Portfolio URL</label>
+                            <input type="url" class="form-control" id="student-github" placeholder="https://github.com/username">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Placement Status</label>
+                            <select class="form-select" id="student-status">
+                                <option value="UNPLACED">UNPLACED (Seeking Opportunity)</option>
+                                <option value="IN_PROCESS">IN PROCESS (In Active Drives)</option>
+                                <option value="PLACED">PLACED (Offer Accepted)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Avatar / Profile Picture URL</label>
+                            <input type="url" class="form-control" id="student-avatar" placeholder="https://images.unsplash.com/...">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary-custom" id="btn-save-student">Save Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Add / Edit Company Modal -->
+<div class="modal fade" id="modal-company" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal-company-title"><i class="fa-solid fa-building text-primary me-2"></i> Add Partner Company</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="form-company" onsubmit="app.handleCompanySubmit(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="company-form-id">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-bold small">Company Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="company-name" placeholder="e.g. Oracle" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Industry / Sector</label>
+                            <input type="text" class="form-control" id="company-industry" placeholder="e.g. Enterprise Cloud & DB">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">HQ / Location</label>
+                            <input type="text" class="form-control" id="company-location" placeholder="e.g. Bangalore, India">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small">Careers / Company Website</label>
+                            <input type="url" class="form-control" id="company-website" placeholder="https://careers.oracle.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Campus Email</label>
+                            <input type="email" class="form-control" id="company-email" placeholder="campus@company.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Phone</label>
+                            <input type="text" class="form-control" id="company-phone" placeholder="+91 80 12345678">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small">Company Logo URL</label>
+                            <input type="url" class="form-control" id="company-logo" placeholder="https://upload.wikimedia.org/...">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small">Talent Recruiter / Contact Person</label>
+                            <input type="text" class="form-control" id="company-contact" placeholder="e.g. Priya Roy (Lead Campus Recruiter)">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small">About Company</label>
+                            <textarea class="form-control" id="company-desc" rows="2" placeholder="Brief company overview..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary-custom" id="btn-save-company">Save Company</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 4. Quick Apply Candidate to Drive Modal -->
+<div class="modal fade" id="modal-new-application" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fa-solid fa-paper-plane text-primary me-2"></i> Submit Application to Campus Drive</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="form-application" onsubmit="app.handleApplicationSubmit(event)">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Select Campus Job Drive <span class="text-danger">*</span></label>
+                        <select class="form-select" id="apply-job-id" required>
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Select Student Candidate <span class="text-danger">*</span></label>
+                        <select class="form-select" id="apply-student-id" required>
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Application Note / Remarks</label>
+                        <textarea class="form-control" id="apply-remarks" rows="2" placeholder="e.g. Recommended based on exceptional DSA score"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary-custom">Submit Candidate Application</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 5. Update Application Stage & Remarks Modal -->
+<div class="modal fade" id="modal-update-status" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fa-solid fa-sliders text-primary me-2"></i> Update Recruitment Stage</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="form-update-status" onsubmit="app.handleUpdateStatusSubmit(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="status-app-id">
+                    <div class="p-3 bg-light rounded-3 mb-3">
+                        <div class="fw-bold" id="status-modal-student-name">Candidate Name</div>
+                        <div class="text-muted small" id="status-modal-job-name">Job Title & Company</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Recruitment Stage / Status <span class="text-danger">*</span></label>
+                        <select class="form-select" id="status-select" required>
+                            <option value="APPLIED">APPLIED (Initial Review)</option>
+                            <option value="SHORTLISTED">SHORTLISTED (Resume Qualified)</option>
+                            <option value="ONLINE_ASSESSMENT">ONLINE ASSESSMENT (Coding / Aptitude Test)</option>
+                            <option value="TECHNICAL_INTERVIEW">TECHNICAL INTERVIEW</option>
+                            <option value="HR_INTERVIEW">HR INTERVIEW</option>
+                            <option value="SELECTED">SELECTED / PLACED (Offer Released!)</option>
+                            <option value="REJECTED">REJECTED</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Current Round Name</label>
+                        <input type="text" class="form-control" id="status-round" placeholder="e.g. Round 2 System Design">
+                    </div>
+                    <div class="mb-3" id="offer-package-group">
+                        <label class="form-label fw-bold small">Final Offered CTC in LPA (₹)</label>
+                        <input type="number" step="0.1" class="form-control" id="status-offer-ctc" placeholder="e.g. 15.0">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Interviewer Remarks & Evaluation</label>
+                        <textarea class="form-control" id="status-remarks" rows="2" placeholder="Feedback notes on candidate performance..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary-custom">Update Stage</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 6. Student 360° Profile Modal -->
+<div class="modal fade" id="modal-student-profile" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fa-solid fa-id-card text-primary me-2"></i> Student 360° Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="student-profile-body">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 7. Job Drive Details Modal -->
+<div class="modal fade" id="modal-job-details" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="job-details-title">Drive Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="job-details-body">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary-custom" id="btn-quick-apply-trigger"><i class="fa-solid fa-paper-plane me-1"></i> Apply Candidate</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js 4.4 -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<!-- Custom Application JS -->
+<script src="js/app.js"></script>
+
+</body>
+</html>
